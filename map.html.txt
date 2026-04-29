@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Food Access Map</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+#map { height: 600px; width: 100%; border-radius: 8px; }
+
+.filter-bar {
+  margin-bottom: 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>Find Food Near You</h2>
+<p>Explore food production and distribution sites across Nevada.</p>
+
+<div class="filter-bar">
+  <label>Filter by Audience:</label>
+  <select id="audienceFilter">
+    <option value="all">All</option>
+    <option value="children">Children</option>
+    <option value="adults">Adults</option>
+    <option value="seniors">Seniors</option>
+    <option value="low-income">Low Income</option>
+  </select>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+var map = L.map('map').setView([39.5, -116.9], 6);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+// ICONS
+var productionIcon = L.icon({
+  iconUrl: 'https://cdn-icons-png.flaticon.com/512/2909/2909760.png',
+  iconSize: [28,28]
+});
+
+var distributionIcon = L.icon({
+  iconUrl: 'https://cdn-icons-png.flaticon.com/512/1046/1046857.png',
+  iconSize: [28,28]
+});
+
+// DATA STRUCTURE (MATCHES YOUR PROJECT)
+var programs = [
+
+{
+  type: "production",
+  name: "Pumpkin Park Community Garden",
+  lat: 36.0395,
+  lng: -114.9817,
+  description: "Community garden and growing classes.",
+  address: "Henderson, NV",
+  hours: "Varies",
+  contact: "City of Henderson",
+  eligibility: "Open to residents",
+  application: "Register online",
+  audience: "all"
+},
+
+{
+  type: "distribution",
+  name: "Senior Commodity Food Program",
+  lat: 39.5296,
+  lng: -119.8138,
+  description: "Monthly food boxes for seniors.",
+  address: "Sparks, NV",
+  hours: "Monthly distribution",
+  contact: "NDA Partner Site",
+  eligibility: "60+ and income eligible",
+  application: "Apply through local agency",
+  audience: "seniors"
+}
+
+];
+
+// LAYERS
+var productionLayer = L.layerGroup().addTo(map);
+var distributionLayer = L.layerGroup().addTo(map);
+
+// FUNCTION TO LOAD DATA
+function loadMarkers(filter="all") {
+
+  productionLayer.clearLayers();
+  distributionLayer.clearLayers();
+
+  programs.forEach(p => {
+
+    if (filter !== "all" && p.audience !== filter) return;
+
+    var popup = `
+      <b>${p.name}</b><br><br>
+      ${p.description}<br><br>
+
+      <b>Address:</b> ${p.address}<br>
+      <b>Hours:</b> ${p.hours}<br>
+      <b>Contact:</b> ${p.contact}<br><br>
+
+      <b>Eligibility:</b> ${p.eligibility}<br>
+      <b>How to Apply:</b> ${p.application}
+    `;
+
+    var marker = L.marker([p.lat, p.lng], {
+      icon: p.type === "production" ? productionIcon : distributionIcon
+    }).bindPopup(popup);
+
+    if (p.type === "production") {
+      marker.addTo(productionLayer);
+    } else {
+      marker.addTo(distributionLayer);
+    }
+
+  });
+
+}
+
+// INITIAL LOAD
+loadMarkers();
+
+// FILTER EVENT
+document.getElementById("audienceFilter").addEventListener("change", function() {
+  loadMarkers(this.value);
+});
+
+// LAYER TOGGLE
+L.control.layers(null, {
+  "Production 🌱": productionLayer,
+  "Distribution 📦": distributionLayer
+}).addTo(map);
+
+</script>
+
+</body>
+</html>
